@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Fraud Detection Demo</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 20px 48px;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 20px;
+    }
+
+    .page-header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+
+    .flash-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .flash {
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+    }
+
+    .flash-success {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .flash-error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(17, 24, 39, 0.05);
+    }
+
+    .section-gap {
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+
+    .card-desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.89rem;
+      line-height: 1.4;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"],
+    input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #ffffff;
+    }
+
+    input:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .hint {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .upload-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .upload-actions .btn-primary {
+      flex: 1 1 180px;
+      width: auto;
+    }
+
+    .upload-actions .btn-secondary {
+      flex: 1 1 170px;
+    }
+
+    .error {
+      margin-top: 16px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.89rem;
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .signal-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .signal-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-red {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .badge-amber {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .badge-pending {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+
+    .reason {
+      margin: 0;
+      font-size: 0.91rem;
+      line-height: 1.45;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .metric-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid var(--border);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f9fafb;
+    }
+
+    .chart-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+
+    .chart-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background: #f9fafb;
+    }
+
+    .subtext {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .review-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-confirm {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .btn-confirm:hover {
+      background: #fee2e2;
+    }
+
+    .btn-fp {
+      background: #f0fdf4;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .btn-fp:hover {
+      background: #dcfce7;
+    }
+
+    .empty-state {
+      padding: 20px 0 4px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <h1>Enterprise Payout Fraud Monitor</h1>
+      <p class="subtitle">
+        Dual-model scoring (Random Forest + Isolation Forest) with batch CSV triage, SQLite persistence, and live analytics.
+      </p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ 'error' if category == 'error' else 'success' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="top-grid">
+      <section class="card">
+        <h2>Single Transaction Scorer</h2>
+        <p class="card-desc">
+          Score one payout with Random Forest + Isolation Forest and log it to SQLite.
+        </p>
+
+        <form method="post" action="/">
+          <div class="field">
+            <label for="amount">Payout Amount (INR)</label>
+            <input
+              id="amount"
+              name="amount"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="e.g. 49500"
+              value="{{ amount_val }}"
+              required
+            >
+            <span class="hint">Approval limit is ₹50,000.</span>
+          </div>
+
+          <div class="field">
+            <label for="hour">Hour of Day (0-23)</label>
+            <input
+              id="hour"
+              name="hour"
+              type="number"
+              min="0"
+              max="23"
+              placeholder="e.g. 3"
+              value="{{ hour_val }}"
+              required
+            >
+            <span class="hint">24-hour clock (1-5 AM are off-hours).</span>
+          </div>
+
+          <button class="btn btn-primary" type="submit">Score Transaction</button>
+        </form>
+
+        {% if error %}
+          <div class="error">{{ error }}</div>
+        {% endif %}
+
+        {% if result %}
+          <div class="result" aria-live="polite">
+            <div class="result-header">
+              <span class="meta">#{{ result.tx_id }} · {{ result.amount }} at {{ result.hour }}</span>
+              <span class="badge badge-{{ result.badge_color }}">
+                {{ result.risk_score }}/100 · {{ result.risk_label }}
+              </span>
+            </div>
+            <div class="signal-pills">
+              <span class="signal-pill">RF Fraud Prob: {{ result.rf_prob_pct }}</span>
+              <span class="signal-pill">
+                Isolation Forest: {{ 'Anomaly Flagged' if result.if_flag else 'Normal' }}
+              </span>
+            </div>
+            <p class="reason">{{ result.reason }}</p>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>Batch CSV Upload</h2>
+        <p class="card-desc">
+          Upload a CSV with <code>amount</code> and <code>hour</code> columns (plus optional <code>vendor</code> or <code>department</code>) to score and queue alerts in bulk.
+        </p>
+
+        <form method="post" action="/upload" enctype="multipart/form-data">
+          <div class="field">
+            <label for="csv-file">Select Payouts CSV</label>
+            <input id="csv-file" name="file" type="file" accept=".csv,text/csv" required>
+            <span class="hint">All rows are scored and stored in <code>fraud_monitor.db</code>.</span>
+          </div>
+
+          <div class="upload-actions">
+            <button class="btn btn-primary" type="submit">Upload &amp; Score CSV</button>
+            <a class="btn btn-secondary" href="/download-sample">Download Sample CSV</a>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <section class="card section-gap">
+      <div class="section-header">
+        <div>
+          <h2>Analytics &amp; Model Performance</h2>
+          <p class="subtitle">Live SQLite alert charts plus held-out Random Forest evaluation metrics.</p>
+        </div>
+        <div class="metric-chips">
+          <span class="metric-chip">Precision: {{ '%.2f'|format(metrics.precision) }}</span>
+          <span class="metric-chip">Recall: {{ '%.2f'|format(metrics.recall) }}</span>
+          <span class="metric-chip">F1-Score: {{ '%.2f'|format(metrics.f1) }}</span>
+          <span class="metric-chip">Test Split: {{ metrics.test_size }} rows</span>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <article class="chart-card">
+          <h3>Risk Distribution</h3>
+          <img
+            src="{{ url_for('static', filename=charts.risk_distribution) }}?v={{ chart_version }}"
+            alt="Bar chart showing Low, Medium, and High risk alert counts from fraud_monitor.db"
+          >
+        </article>
+
+        <article class="chart-card">
+          <h3>Hourly Risk &amp; Off-Hours Spike</h3>
+          <img
+            src="{{ url_for('static', filename=charts.anomaly_by_hour) }}?v={{ chart_version }}"
+            alt="Bar chart showing average risk score by hour of day with 1 to 5 AM off-hours highlighted"
+          >
+        </article>
+
+        <article class="chart-card">
+          <h3>Model Importances &amp; Metrics</h3>
+          <img
+            src="{{ url_for('static', filename=charts.model_metrics) }}?v={{ chart_version }}"
+            alt="Horizontal bar chart of Random Forest feature importances and Precision, Recall, F1 metrics"
+          >
+        </article>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>Recent Scored Alerts</h2>
+          <p class="subtitle">Sorted by highest risk score first for analyst review.</p>
+        </div>
+        <span class="meta">{{ alerts|length }} stored record{{ '' if alerts|length == 1 else 's' }}</span>
+      </div>
+
+      {% if alerts %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID / Source</th>
+                <th>Payout</th>
+                <th>Risk Score</th>
+                <th>Reason</th>
+                <th>Analyst Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for alert in alerts %}
+                <tr>
+                  <td>
+                    <strong>#{{ alert.tx_id }}</strong> · {{ alert.source }}
+                    {% if alert.vendor or alert.department %}
+                      <span class="subtext">
+                        {{ alert.vendor }}{% if alert.vendor and alert.department %} · {% endif %}{{ alert.department }}
+                      </span>
+                    {% endif %}
+                    <span class="subtext">{{ alert.created_at }}</span>
+                  </td>
+                  <td>
+                    <strong>{{ alert.amount_display }}</strong>
+                    <span class="subtext">{{ alert.hour_display }}</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-{{ alert.badge_color }}">
+                      {{ alert.risk_score }}/100 · {{ alert.risk_level }}
+                    </span>
+                  </td>
+                  <td>{{ alert.reason }}</td>
+                  <td>
+                    {% if alert.review_status == 'Confirmed Fraud' %}
+                      <span class="badge badge-red">Confirmed Fraud</span>
+                    {% elif alert.review_status == 'False Positive' %}
+                      <span class="badge badge-green">False Positive</span>
+                    {% else %}
+                      <span class="badge badge-pending">Pending</span>
+                    {% endif %}
+                    {% if alert.reviewed_at %}
+                      <span class="subtext">{{ alert.reviewed_at }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="review-actions">
+                      <form method="post" action="/review/{{ alert.tx_id }}">
+                        <input type="hidden" name="status" value="Confirmed Fraud">
+                        <button class="btn-mini btn-confirm" type="submit">Confirm Fraud</button>
+                      </form>
+                      <form method="post" action="/review/{{ alert.tx_id }}">
+                        <input type="hidden" name="status" value="False Positive">
+                        <button class="btn-mini btn-fp" type="submit">False Positive</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty-state">No scored transactions yet. Submit a single check or upload a CSV batch above.</p>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>
